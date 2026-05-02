@@ -129,7 +129,7 @@ function syncSquadData() {
 setInterval(syncSquadData, 15000); // Poll every 15 seconds
 
 // --- AI Roast Generation ---
-const GEMINI_API_KEY = "AIzaSyD6ugphh5-2rfTtsGbqONJgIw-EqtMA_u0"; // Hardcoded Gemini API Key
+const GEMINI_API_KEY = "[Fill this]"; // Hardcoded Gemini API Key
 
 async function generateRoast(reason, siteName = "") {
   return new Promise(async (resolve) => {
@@ -466,4 +466,4 @@ chrome.idle.onStateChanged.addListener((newState) => {
   } else if (newState === 'active') {
     chrome.alarms.clear("hardReset");
   }
-});
+});
