@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Focus Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- AUTH VIEW — shown when user is not logged in             -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="auth-view">
+    <!-- Login Form -->
+    <div id="auth-login-panel">
+      <div class="nb-header" style="margin-bottom: 0;">
+        <h1 class="montserrat" style="font-size: 20px;">🛡 FOCUS GUARD</h1>
+      </div>
+      <div class="nb-card nb-card-yellow" style="margin: 12px; padding: 20px;">
+        <h2 class="montserrat" style="font-size: 16px; margin-bottom: 16px;">LOGIN</h2>
+        <input type="text" id="auth-identifier" class="nb-input" placeholder="Username or Email">
+        <input type="password" id="auth-password" class="nb-input" placeholder="Password">
+        <p id="auth-error" style="color: #FB7185; font-size: 12px; font-weight: 700; display: none; margin-bottom: 8px;"></p>
+        <button id="auth-login-btn" class="nb-btn nb-shadow-hover">SIGN IN</button>
+        <p style="text-align:center; font-size: 12px; margin-top: 12px;">
+          No account? <span id="switch-to-register" style="text-decoration: underline; cursor: pointer; font-weight: 700;">Register →</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="auth-register-panel" class="hidden">
+      <div class="nb-header" style="margin-bottom: 0;">
+        <h1 class="montserrat" style="font-size: 20px;">🛡 FOCUS GUARD</h1>
+      </div>
+      <div class="nb-card nb-card-yellow" style="margin: 12px; padding: 20px;">
+        <h2 class="montserrat" style="font-size: 16px; margin-bottom: 16px;">CREATE ACCOUNT</h2>
+        <input type="text" id="reg-username" class="nb-input" placeholder="Username">
+        <input type="email" id="reg-email" class="nb-input" placeholder="Email">
+        <input type="password" id="reg-password" class="nb-input" placeholder="Password">
+        <p id="reg-error" style="color: #FB7185; font-size: 12px; font-weight: 700; display: none; margin-bottom: 8px;"></p>
+        <button id="auth-register-btn" class="nb-btn nb-shadow-hover">CREATE ACCOUNT</button>
+        <p style="text-align:center; font-size: 12px; margin-top: 12px;">
+          Have an account? <span id="switch-to-login" style="text-decoration: underline; cursor: pointer; font-weight: 700;">Sign in →</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- MAIN APP — hidden until authenticated                     -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="main-app" class="hidden">
+    <!-- Main App Container (Flex Column) -->
+    <div id="main-app-container">
+      
+      <!-- Header Section -->
+      <div class="nb-header">
+        <h1 class="montserrat">🛡 FOCUS GUARD</h1>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div id="status-badge" class="nb-badge montserrat">IDLE</div>
+          <button id="logout-btn" class="nb-btn secondary" style="font-size: 9px; padding: 4px 10px; margin: 0; box-shadow: 2px 2px 0 #000;">LOGOUT</button>
+        </div>
+      </div>
+      
+      <!-- Dedicated Stats Container (Fixed flow) -->
+      <div id="auth-user-bar-container">
+        <div id="auth-user-bar"></div>
+      </div>
+
+  <!-- Tab Row -->
+  <div class="nb-tab-row">
+    <div id="nav-focus" class="nb-tab-btn montserrat active">FOCUS</div>
+    <div id="nav-squad" class="nb-tab-btn montserrat">SQUAD</div>
+  </div>
+
+  <!-- Focus Tab Content -->
+  <div id="view-focus" class="tab-content">
+    
+    <!-- Active View (Hidden by default) -->
+    <div id="active-view" class="hidden">
+      <!-- Section 1: XP + Timer Row -->
+      <div class="nb-xp-container">
+        <div class="nb-xp-box">
+          <div id="session-xp-text" class="nb-xp-val montserrat">0.00</div>
+          <div class="nb-xp-label montserrat">SESSION XP</div>
+        </div>
+        <div class="nb-xp-box orange">
+          <div id="countdown-timer" class="nb-xp-val montserrat">00:00</div>
+          <div class="nb-xp-label montserrat">TIME LEFT</div>
+        </div>
+      </div>
+      
+      <div class="nb-card nb-card-blue nb-shadow-sm" style="padding: 12px; margin-bottom: 16px; text-align: center;">
+        <span id="session-mode-label" class="montserrat" style="font-size: 11px; color: #000;">Focusing on</span><br>
+        <strong id="active-session-domain" style="font-size: 14px;">Free Browsing</strong>
+      </div>
+
+      <button id="terminate-btn" class="nb-btn secondary nb-shadow-hover">STOP SESSION</button>
+    </div>
+
+    <!-- Setup View (Visible by default) -->
+    <div id="setup-view">
+      <!-- Global XP Status -->
+      <div class="nb-card nb-card-green nb-shadow-sm" style="padding: 12px; margin-bottom: 16px; text-align: center;">
+        <div id="xp-text" class="montserrat" style="font-size: 14px;">TOTAL FOCUS: 0 XP</div>
+      </div>
+
+      <!-- Section 2: Hard Mode Toggle -->
+      <div class="nb-toggle-row">
+        <div class="nb-toggle-info">
+          <div class="nb-toggle-title montserrat">HARD MODE</div>
+          <div class="nb-toggle-desc">Lock to one domain only</div>
+        </div>
+        <div id="hard-mode-switch" class="nb-toggle-switch"></div>
+        <!-- Hidden checkbox to work with existing JS logic -->
+        <input type="checkbox" id="hard-mode-toggle" class="hidden">
+      </div>
+
+      <p id="current-site-label" style="font-size: 11px; color: #555; text-align: center; margin-bottom: 8px;">Current Site: detecting...</p>
+
+      <!-- Section 3: Session Controls -->
+      <input type="number" id="session-duration" class="nb-input" placeholder="Session duration (mins)" value="25" min="1">
+      <button id="start-session-btn" class="nb-btn nb-shadow-hover">START SESSION</button>
+    </div>
+
+    <!-- Shorts Toggle -->
+    <div class="nb-toggle-row" style="margin-top: 16px; background-color: #FFFFFF;">
+      <div class="nb-toggle-info">
+        <div class="nb-toggle-title montserrat">BLOCK SHORTS</div>
+        <div class="nb-toggle-desc">Remove YouTube Shorts</div>
+      </div>
+      <div id="shorts-switch" class="nb-toggle-switch active"></div>
+      <input type="checkbox" id="shorts-toggle" class="hidden" checked>
+    </div>
+
+    <!-- Section 4: Blocked Sites -->
+    <div class="section-divider">BLOCKED SITES</div>
+    <div class="nb-card" style="padding: 12px;">
+      <ul id="list" style="list-style: none;"></ul>
+      <div id="empty" class="empty-state">No sites blocked yet</div>
+      
+      <div class="nb-add-form">
+        <input type="text" id="site" class="nb-input" placeholder="e.g. reddit.com">
+        <button id="add-btn" class="nb-add-btn nb-shadow-hover">+</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Squad Tab Content -->
+  <div id="view-squad" class="tab-content hidden">
+    
+    <!-- Squad Setup View -->
+    <div id="squad-setup">
+      <div class="nb-card nb-card-yellow">
+        <h3 class="montserrat" style="font-size: 14px; margin-bottom: 12px;">JOIN SQUAD</h3>
+        
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="join-code" class="nb-input" placeholder="5-Digit Code" style="margin-bottom: 0;">
+          <button id="join-squad-btn" class="nb-btn secondary nb-shadow-hover" style="width: 80px;">JOIN</button>
+        </div>
+        <p id="squad-error" style="color: #FB7185; font-size: 12px; margin-top: 8px; font-weight: bold; display: none;"></p>
+      </div>
+    </div>
+
+    <!-- Squad Active View -->
+    <div id="squad-active" class="hidden">
+      <!-- Section 1: Room Code -->
+      <div class="nb-card nb-card-purple">
+        <div class="montserrat" style="font-size: 11px;">YOUR ROOM</div>
+        <div id="active-squad-code" class="montserrat" style="font-size: 32px; letter-spacing: 4px; margin: 4px 0;">-----</div>
+        <div style="font-size: 11px; font-weight: 600;">Share this code with your squad</div>
+      </div>
+
+      <!-- Section 3: Leaderboard -->
+      <div class="section-divider">LEADERBOARD</div>
+      <div class="nb-card" style="background-color: transparent; border: none; box-shadow: none; padding: 0;">
+        <div id="squad-members-list"></div>
+      </div>
+
+      <!-- Section 4: Leave button -->
+      <button id="leave-squad-btn" class="nb-btn secondary nb-shadow-hover" style="margin-top: 16px;">LEAVE ROOM</button>
+    </div>
+  </div>
+
+    </div><!-- /#main-app-container -->
+  </div><!-- /#main-app -->
+
+  <script src="popup.js"></script>
+</body>
+</html>
